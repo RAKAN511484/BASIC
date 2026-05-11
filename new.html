@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>التقديمات | BASIC RP</title>
+    <!-- Font Awesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/dist/css/all.min.css">
+</head>
+<body>
+
+<header>
+  <nav>
+    <ul>
+      <li><a href="index.html">الرئيسية</a></li>
+      <li><a href="rules.html">القوانين</a></li>
+      <li><a href="new.html" class="active">التقديمات</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="apply-section">
+    <h1 class="gold-text">انضم إلى طاقم BASIC RP</h1>
+    
+    <div class="main-buttons-grid">
+        <div class="main-btn gold-border" onclick="openForm('إدارة')">
+            <i class="fas fa-user-tie"></i>
+            <span>تقديم الإدارة</span>
+        </div>
+        <div class="main-btn gold-border" onclick="openForm('شرطة')">
+            <i class="fas fa-shield-alt"></i>
+            <span>تقديم الشرطة</span>
+        </div>
+        <div class="main-btn gold-border" onclick="openForm('إسعاف')">
+            <i class="fas fa-ambulance"></i>
+            <span>تقديم الإسعاف</span>
+        </div>
+        <div class="main-btn gold-border" onclick="openForm('عدل')">
+            <i class="fas fa-balance-scale"></i>
+            <span>تقديم العدل</span>
+        </div>
+    </div>
+</section>
+
+<!-- نافذة النموذج (Modal) -->
+<div class="form-container" id="formContainer">
+    <div class="form-content gold-border">
+        <span class="close-btn" onclick="closeForm()">&times;</span>
+        <h2 class="form-title gold-text" id="formTitle">تقديم</h2>
+        
+        <form id="applicationForm">
+            <input type="hidden" id="department" name="department">
+            
+            <div class="form-group">
+                <label>الاسم في الديسكورد والاسم الحقيقي:</label>
+                <input type="text" id="name" name="name" placeholder="مثال: راكان | RAKAN" required>
+            </div>
+            
+            <div class="form-group">
+                <label>العمر:</label>
+                <input type="number" id="age" name="age" min="15" required>
+            </div>
+            
+            <div class="form-group">
+                <label>عدد ساعات تواجدك يومياً:</label>
+                <select id="hours" name="hours" required>
+                    <option value="1-3">1-3 ساعات</option>
+                    <option value="4-6">4-6 ساعات</option>
+                    <option value="7+">أكثر من 7 ساعات</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>لماذا نختارك وماذا ستقدم للمدينة؟</label>
+                <textarea id="description" name="description" rows="4" required></textarea>
+            </div>
+            
+            <button type="submit" class="submit-btn gold-bg" id="sendBtn">إرسال التقديم</button>
+        </form>
+
+        <!-- رسالة النجاح -->
+        <div id="successMessage" style="display:none; text-align:center; padding:20px;">
+            <i class="fas fa-check-circle" style="color: #d4af37; font-size: 50px;"></i>
+            <h3 style="color: white; margin-top:15px;">تم إرسال طلبك بنجاح!</h3>
+        </div>
+    </div>
+</div>
+
+<script>
+    // دالة فتح النموذج
+    function openForm(dept) {
+        document.getElementById('formContainer').style.display = 'flex';
+        document.getElementById('formTitle').innerText = 'تقديم على قسم ' + dept;
+        document.getElementById('department').value = dept;
+        document.getElementById('applicationForm').style.display = 'block';
+        document.getElementById('successMessage').style.display = 'none';
+    }
+
+    // دالة إغلاق النموذج
+    function closeForm() {
+        document.getElementById('formContainer').style.display = 'none';
+    }
+
+    // سكربت الـ Webhook الخاص بك
+    document.getElementById('applicationForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const sendBtn = document.getElementById('sendBtn');
+        sendBtn.innerText = "جاري الإرسال...";
+        sendBtn.disabled = true;
+
+        const data = {
+            name: document.getElementById('name').value,
+            age: document.getElementById('age').value,
+            dept: document.getElementById('department').value,
+            hours: document.getElementById('hours').value,
+            desc: document.getElementById('description').value
+        };
+
+        // الـ Webhook الخاص بك من ملفاتك السابقة[cite: 4]
+        const webhookURL = "https://discord.com/api/webhooks/1501540912675815527/rJMzveeI5h65wSFND9CADBs9ebcEKFNyoOR9Byf-3asvygvxSqBGMF6w0njNcHMxhU8B";
+
+        const embedMessage = {
+            embeds: [{
+                title: " تقديم جديد في BASIC RP",
+                color: 13936183, // لون ذهبي (Hex: #d4af37)
+                fields: [
+                    { name: " مقدم الطلب", value: data.name, inline: true },
+                    { name: " العمر", value: data.age, inline: true },
+                    { name: " القسم", value: data.dept, inline: true },
+                    { name: " التواجد", value: data.hours, inline: true },
+                    { name: " نبذة", value: data.desc }
+                ],
+                footer: { text: "BASIC RP System" },
+                timestamp: new Date()
+            }]
+        };
+
+        fetch(webhookURL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(embedMessage)
+        })
+        .then(response => {
+            if (response.ok) {
+                document.getElementById('applicationForm').style.display = 'none';
+                document.getElementById('successMessage').style.display = 'block';
+                setTimeout(closeForm, 3000);
+            } else {
+                alert("حدث خطأ، تأكد من رابط الويب هوك.");
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert("خطأ في الاتصال بالديسكورد.");
+        })
+        .finally(() => {
+            sendBtn.innerText = "إرسال التقديم";
+            sendBtn.disabled = false;
+        });
+    });
+
+    // إغلاق عند الضغط خارج النموذج
+    window.onclick = function(event) {
+        if (event.target == document.getElementById('formContainer')) {
+            closeForm();
+        }
+    }
+</script>
+
+<style>
+/* تنسيقات إضافية لصفحة التقديمات لضمان الفخامة */
+.apply-section { padding: 100px 20px; text-align: center; }
+.main-buttons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    max-width: 1000px;
+    margin: 50px auto;
+}
+.main-btn {
+    background: rgba(0, 0, 0, 0.6);
+    padding: 40px 20px;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+    backdrop-filter: blur(10px);
+}
+.main-btn:hover { transform: translateY(-10px); background: rgba(212, 175, 55, 0.1); }
+.main-btn span { display: block; margin-top: 15px; font-weight: bold; font-size: 18px; }
+
+/* الـ Modal */
+.form-container {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.9);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+.form-content {
+    background: #111;
+    padding: 40px;
+    width: 90%;
+    max-width: 500px;
+    border-radius: 20px;
+    position: relative;
+}
+.form-group { margin-bottom: 20px; text-align: right; }
+.form-group label { display: block; color: var(--gold); margin-bottom: 8px; }
+.form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 12px;
+    background: #222;
+    border: 1px solid #444;
+    color: white;
+    border-radius: 8px;
+    outline: none;
+}
+.submit-btn { width: 100%; padding: 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+.close-btn { position: absolute; top: 15px; left: 20px; font-size: 25px; cursor: pointer; color: white; }
+</style>
+
+</body>
+</html>
